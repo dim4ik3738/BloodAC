@@ -1,3 +1,5 @@
+prefix: "&#FF0000ʙ&#EF0000ʟ&#DF0000ᴏ&#D00000ᴏ&#C00000ᴅ&#B00000ᴀ&#A00000ᴄ&7 » "
+
 state:
   enabled: "&aвключен"
   disabled: "&cвыключен"
@@ -20,7 +22,7 @@ command:
   unknown: "&cНеизвестная команда: {sub}"
   reloaded: "&aКонфигурация плагина перезагружена"
   toggle: "{name} {state}"
-  prob_usage: "Использование: /bloodac prob [aim/attack] <on/off>"
+  prob_usage: "Использование: /bloodac prob <on/off>"
   canpunish_usage: "Использование: /bloodac canPunish <on/off>"
   monitor_usage: "Использование: /bloodac monitor <on/off> или /bloodac monitor <ник> <on/off>"
   monitor_on_all: "monitor &aвключен для всех игроков"
@@ -31,19 +33,19 @@ command:
   hologram_toggle: "отображение голограммы предиктов {state}"
 
 alert:
-  flag: "{player} провалил &c{check} &f[&c{type}&f] {ping}"
+  flag: "&7{player} &cнарушил&7 {ping}"
   hover: "&fНажмите, чтобы телепортироваться"
   ping: "&7пинг: {color}{ping}"
-  monitor: "{player} {check}: {value}% {buffer_warning}{ping}"
-  buffer_warning: "&7буфер {color}{buffer} "
-  suspicious: "{player} подозрителен &c{check} &f[&c{type}&f] {buffer_warning}{ping}"
+  monitor: "&7{player}: {value}% {buffer_warning}{ping}"
+  buffer_warning: "&7буфер: {color}{buffer} "
+  suspicious: "&7{player} &eподозрителен&7 {buffer_warning}{ping}"
 
 hologram:
-  aim: "&f[&cAim&f] &r"
-  attack: "&f[&cAttack&f] &r"
   lag: "&cЛАГ"
   ms: "мс"
+  avg: "&fСред:"
   ping_line: "&fПинг: {ping} &7|&f Попадания: {hits}&7/&fПромахи: {misses} ({color}{rate}%&f)"
+  no_history: "&7Истории еще нет"
 
 menu:
   title_main: "&cBloodAC > Подозреваемые"
@@ -58,13 +60,13 @@ menu:
   page_sub: "Страница {page}/{total}"
   page_info: "Страница {page} / {total}"
   total_suspects: "&7Всего подозреваемых: &c{total}"
-  last10: "&7{label} посл. 10: {value}"
-  last1000: "&7{label} посл. 1000: {value}"
+  last10: "&7Посл. 10: {value}"
+  last1000: "&7Посл. 1000: {value}"
+  predictions: "Предикты"
   open_predicts: "&8Нажмите, чтобы открыть последние 1000 предиктов"
   hit_rate: "&7Процент попаданий: {color}{rate}% &7({hits}у/{misses}м)"
-  recent_aim: "&7Последние проверки аима: "
-  recent_attack: "&7Последние проверки атаки: "
-  value: "&7{label}: {value}"
+  recent_checks: "&7Последние проверки: "
+  value: "&7Предикты: {value}"
   click_right: "&8ПКМ — подробности"
   click_left: "&8ЛКМ — телепорт к игроку"
   offline: "&cИгрок сейчас не в сети."

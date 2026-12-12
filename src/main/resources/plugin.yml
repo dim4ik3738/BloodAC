@@ -1,6 +1,6 @@
 name: BloodAC
 version: '${version}'
-main: me.dim4ik.BloodAC
+main: me.dim4ik.bloodac.BloodAC
 api-version: '1.16'
 
 commands:

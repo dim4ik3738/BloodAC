@@ -1,6 +1,4 @@
-labels:
-  aim: "Aim"
-  attack: "Attack"
+prefix: "&#FF0000ʙ&#EF0000ʟ&#DF0000ᴏ&#D00000ᴏ&#C00000ᴅ&#B00000ᴀ&#A00000ᴄ&7 » "
 
 state:
   enabled: "&aenabled"
@@ -24,7 +22,7 @@ command:
   unknown: "&cUnknown command: {sub}"
   reloaded: "&aPlugin configuration reloaded"
   toggle: "{name} {state}"
-  prob_usage: "Usage: /bloodac prob [aim/attack] <on/off>"
+  prob_usage: "Usage: /bloodac prob <on/off>"
   canpunish_usage: "Usage: /bloodac canPunish <on/off>"
   monitor_usage: "Usage: /bloodac monitor <on/off> or /bloodac monitor <player> <on/off>"
   monitor_on_all: "monitor &aenabled for all players"
@@ -35,20 +33,19 @@ command:
   hologram_toggle: "predict hologram display {state}"
 
 alert:
-  flag: "{player} failed &c{check} &f[&c{type}&f] {ping}"
-  flag_no_type: "{player} failed &c{check} {ping}"
+  flag: "&7{player} &cflagged&7 {ping}"
   hover: "&fClick to teleport"
   ping: "&7ping: {color}{ping}"
-  monitor: "{player} {check}: {value}% {buffer_warning}{ping}"
-  buffer_warning: "&7buffer {color}{buffer} "
-  suspicious: "{player} is suspicious &c{check} &f[&c{type}&f] {buffer_warning}{ping}"
+  monitor: "&7{player}: {value}% {buffer_warning}{ping}"
+  buffer_warning: "&7buffer: {color}{buffer} "
+  suspicious: "&7{player} &eis suspicious&7 {buffer_warning}{ping}"
 
 hologram:
-  aim: "&f[&cAim&f] &r"
-  attack: "&f[&cAttack&f] &r"
   lag: "&cLAG"
   ms: "ms"
-  ping_line: "&fPing: {ping} &7| Hits: {hits}&7/&fMisses: {misses} ({color}{rate}%&f)"
+  avg: "&fAvg:"
+  ping_line: "&fPing: {ping} &7| &fHits: {hits}&7/&fMisses: {misses} ({color}{rate}%&f)"
+  no_history: "&7No history yet"
 
 menu:
   title_main: "&cBloodAC > Suspects"
@@ -63,13 +60,13 @@ menu:
   page_sub: "Page {page}/{total}"
   page_info: "Page {page} / {total}"
   total_suspects: "&7Total suspects: &c{total}"
-  last10: "&7{label} (last 10): {value}"
-  last1000: "&7{label} (last 1000): {value}"
+  last10: "&7Last 10: {value}"
+  last1000: "&7Last 1000: {value}"
+  predictions: "Predictions"
   open_predicts: "&8Click to open the last 1000 predictions"
   hit_rate: "&7Hit rate: {color}{rate}% &7({hits}h/{misses}m)"
-  recent_aim: "&7Latest aim checks: "
-  recent_attack: "&7Latest attack checks: "
-  value: "&7{label}: {value}"
+  recent_checks: "&7Latest checks: "
+  value: "&7Predictions: {value}"
   click_right: "&8Right click - details"
   click_left: "&8Left click - teleport to player"
   offline: "&cPlayer is not online right now."
