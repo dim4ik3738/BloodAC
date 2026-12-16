@@ -16,6 +16,7 @@ import me.dim4ik.bloodac.utils.packet.listeners.PacketListener;
 import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
 import org.bukkit.scheduler.BukkitRunnable;
+import org.bukkit.scheduler.BukkitTask;
 
 import java.util.LinkedList;
 import java.util.Map;
@@ -61,13 +62,14 @@ public class FastPing extends PacketListenerAbstract {
     private final Map<UUID, LinkedList<Integer>> history = new ConcurrentHashMap<>();
 
     private long lastHologram = System.nanoTime();
+    private final BukkitTask task;
 
     public FastPing() {
         System.setProperty("com.viaversion.handlePingsAsInvAcknowledgements", "true");
 
         PacketListener.addListener(this);
 
-        new BukkitRunnable() {
+        this.task = new BukkitRunnable() {
             @Override
             public void run() {
                 long now = System.nanoTime();
@@ -82,7 +84,7 @@ public class FastPing extends PacketListenerAbstract {
                     if (now - answeredAt >= KICK_TIMEOUT_NS) {
                         removePlayer(uuid);
                         User user = PacketEvents.getAPI().getPlayerManager().getUser(player);
-                        user.closeConnection();
+                        if (user != null) user.closeConnection();
                         continue;
                     }
 
@@ -192,6 +194,10 @@ public class FastPing extends PacketListenerAbstract {
         pings.remove(uuid);
         lastAnswer.remove(uuid);
         history.remove(uuid);
+    }
+
+    public void stop() {
+        if (task != null) task.cancel();
     }
 
     public int getPing(UUID uuid) {

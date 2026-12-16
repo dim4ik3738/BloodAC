@@ -32,6 +32,90 @@ public class PredictClient {
     private static final long logInterval = 60_000L;
     private static final Map<String, Long> lastLogged = new ConcurrentHashMap<>();
 
+    private static final long API_STATUS_CACHE_MS = 15_000L;
+    private static volatile ApiStatus cachedApiStatus;
+
+    public static final class ApiStatus {
+        public final boolean online;
+        public final long pingMs;
+        public final String latestVersion;
+        public final long checkedAtMs;
+
+        public ApiStatus(boolean online, long pingMs, String latestVersion, long checkedAtMs) {
+            this.online = online;
+            this.pingMs = pingMs;
+            this.latestVersion = latestVersion;
+            this.checkedAtMs = checkedAtMs;
+        }
+    }
+
+    public static boolean isNewerVersion(String latest, String current) {
+        if (latest == null || latest.isEmpty() || current == null || current.isEmpty()) return false;
+        String[] l = cleanVersion(latest).split("\\.");
+        String[] c = cleanVersion(current).split("\\.");
+        int len = Math.max(l.length, c.length);
+        for (int i = 0; i < len; i++) {
+            int lv = parseVersionPart(i < l.length ? l[i] : "0");
+            int cv = parseVersionPart(i < c.length ? c[i] : "0");
+            if (lv != cv) return lv > cv;
+        }
+        return false;
+    }
+
+    private static String cleanVersion(String version) {
+        return version.trim().replaceFirst("^[vV]", "").split("[-+\\s]", 2)[0];
+    }
+
+    private static int parseVersionPart(String part) {
+        String digits = part.replaceAll("[^0-9]", "");
+        if (digits.isEmpty()) return 0;
+        try {
+            return Integer.parseInt(digits);
+        } catch (NumberFormatException e) {
+            return 0;
+        }
+    }
+
+    public static CompletableFuture<ApiStatus> checkApiStatusAsync() {
+        ApiStatus cached = cachedApiStatus;
+        long now = System.currentTimeMillis();
+        if (cached != null && now - cached.checkedAtMs < API_STATUS_CACHE_MS) {
+            return CompletableFuture.completedFuture(cached);
+        }
+
+        return CompletableFuture.supplyAsync(() -> {
+            long startNs = System.nanoTime();
+            try {
+                Map<String, Object> body = new HashMap<>();
+                body.put("clientVersion", BloodAC.getInstance().getDescription().getVersion());
+
+                HttpRequest request = HttpRequest.newBuilder()
+                        .uri(URI.create(predictUrl + "/api/plugin/version"))
+                        .timeout(Duration.ofSeconds(2))
+                        .header("Content-Type", "application/json")
+                        .POST(HttpRequest.BodyPublishers.ofString(gson.toJson(body)))
+                        .build();
+
+                HttpResponse<String> response = client.send(request, HttpResponse.BodyHandlers.ofString());
+                long pingMs = Math.max(1L, (System.nanoTime() - startNs) / 1_000_000L);
+                boolean ok = response.statusCode() >= 200 && response.statusCode() < 300;
+                String version = ok && response.body() != null ? response.body().trim() : "";
+                ApiStatus status = new ApiStatus(ok, ok ? pingMs : -1L, version, System.currentTimeMillis());
+                cachedApiStatus = status;
+                return status;
+            } catch (InterruptedException e) {
+                Thread.currentThread().interrupt();
+                ApiStatus status = new ApiStatus(false, -1L, "", System.currentTimeMillis());
+                cachedApiStatus = status;
+                return status;
+            } catch (Exception e) {
+                ApiStatus status = new ApiStatus(false, -1L, "", System.currentTimeMillis());
+                cachedApiStatus = status;
+                return status;
+            }
+        }, executor);
+    }
+
     private static void logError(String key) {
         long now = System.currentTimeMillis();
         boolean[] shouldLog = {false};

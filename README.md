@@ -67,16 +67,17 @@ All commands start with `/bloodac`.
 | `monitor on/off` | Show all AI percentages for every player |
 | `monitor <player> on/off` | Show them for one player |
 | `prob on/off` | Show percentage and buffer above your hotbar |
-| `predictHologram on/off` | Holograms over suspects (up to 20 blocks) |
+| `hologram on/off` | Holograms over suspects (up to 20 blocks) |
 | `suspectsMenu` | Menu of online suspects, sorted by suspicion. LMB: teleport, RMB: details |
 | `suspectsMenu <player>` | Full info and prediction history for any player |
 | `canPunish on/off` | Enable or disable automatic punishments |
-| `acPunish <player>` | Punish a player right now, ignores `canPunish` |
+| `punish <player>` | Punish a player right now, ignores `canPunish` |
+| `config <path> [value]` | View or edit `config.yml` values in-game |
 | `reload` | Reload the config (no restart needed) |
 
 ## Punishments
 
-When a player crosses your threshold, BloodAC runs the command you set in `config.yml`, so it works with any ban or punishment plugin. Use `canPunish` to switch punishments off while you test, and `/bloodac acPunish` to punish manually.
+When a player crosses your threshold, BloodAC runs the command you set in `config.yml`, so it works with any ban or punishment plugin. Use `canPunish` to switch punishments off while you test, and `/bloodac punish` to punish manually.
 
 ## Privacy
 

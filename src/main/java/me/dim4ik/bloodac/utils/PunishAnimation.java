@@ -11,7 +11,12 @@ import org.bukkit.potion.PotionEffect;
 import org.bukkit.potion.PotionEffectType;
 import org.bukkit.scheduler.BukkitRunnable;
 
+import java.util.Set;
+import java.util.UUID;
+import java.util.concurrent.ConcurrentHashMap;
+
 public class PunishAnimation {
+    private final Set<UUID> punishing = ConcurrentHashMap.newKeySet();
     private void finish(Player player, boolean withEndSound) {
         if (withEndSound) playSound(player, "punishSounds.end");
         if (player.isOnline() && BloodAC.getInstance().configManager.getBoolean("killPlayer")) {
@@ -31,10 +36,17 @@ public class PunishAnimation {
     }
 
     public void punish(Player player) {
+        UUID uuid = player.getUniqueId();
+        if (!punishing.add(uuid)) return;
+
         ConfigManager config = BloodAC.getInstance().configManager;
         playSound(player, "punishSounds.start");
         if (!config.getBoolean("punishAnimation")) {
-            finish(player, false);
+            try {
+                finish(player, false);
+            } finally {
+                punishing.remove(uuid);
+            }
             return;
         }
         int duration = Math.max(1, config.getInt("punishLevitationTicks"));
@@ -48,17 +60,19 @@ public class PunishAnimation {
 
             @Override
             public void run() {
-                Location loc = player.getLocation().add(0, 1, 0);
+                if (player.isOnline()) {
+                    Location loc = player.getLocation().add(0, 1, 0);
 
-                for (int i = 0; i < 3; i++) {
-                    double a = angle + (2 * Math.PI / 3) * i;
-                    double x = Math.cos(a) * 1.2;
-                    double z = Math.sin(a) * 1.2;
-                    double y = (ticks % 20) * 0.1;
+                    for (int i = 0; i < 3; i++) {
+                        double a = angle + (2 * Math.PI / 3) * i;
+                        double x = Math.cos(a) * 1.2;
+                        double z = Math.sin(a) * 1.2;
+                        double y = (ticks % 20) * 0.1;
 
-                    Location particleLoc = loc.clone().add(x, y, z);
+                        Location particleLoc = loc.clone().add(x, y, z);
 
-                    player.getWorld().spawnParticle(Particle.REDSTONE, particleLoc, 1, 0, 0, 0, 0, new Particle.DustOptions(color, 1.5f));
+                        player.getWorld().spawnParticle(Particle.REDSTONE, particleLoc, 1, 0, 0, 0, 0, new Particle.DustOptions(color, 1.5f));
+                    }
                 }
 
                 angle += Math.PI / 10;
@@ -66,7 +80,11 @@ public class PunishAnimation {
 
                 if (ticks >= duration) {
                     this.cancel();
-                    finish(player, true);
+                    try {
+                        finish(player, player.isOnline());
+                    } finally {
+                        punishing.remove(uuid);
+                    }
                 }
             }
         }.runTaskTimer(BloodAC.getInstance(), 0L, 1L);

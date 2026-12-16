@@ -14,6 +14,8 @@ Hologram:
   # moves all holograms (old and new) up or down, in blocks, added to the default height
   # 0 = default, 0.5 = half a block higher, -0.5 = half a block lower
   heightOffset: 0.0
+  # only for newHolograms (TextDisplay): true = visible through walls, false = hidden behind blocks
+  seeThroughWalls: true
 
 # who counts as a suspect (suspectsMenu and holograms when alwaysShow is false)
 # a player is a suspect when the average of his last N predictions is above threshold (%)
@@ -81,7 +83,7 @@ decimalPlaces: 0
 # false = always every request
 reduceServerRequests: true
 # how many predictions below 25% in a row (with buffer 0) are needed before reducing requests
-reduceServerRequestsStreak: 10
+reduceServerRequestsStreak: 50
 
 
 BufferSettings:
@@ -112,10 +114,10 @@ BufferSettings:
   # put alert and command texts in quotes
   # after the HIGHEST value from the list is passed the buffer is set to 0
   bufferActions:
-    10:
+    15:
       - "alert: lang:alert.suspicious"
       #- "sound: block.note_block.harp 1.0 1.5"
-    20:
+    30:
       - flag
       - punish
       #- "sound: block.note_block.bass 1.0 1.0"

@@ -95,6 +95,7 @@ public class PacketUtil {
         data.add(new EntityData<>(14 + shift, EntityDataTypes.BYTE, (byte) 3));
         data.add(new EntityData<>(22 + shift, EntityDataTypes.ADV_COMPONENT, textComponent));
         data.add(new EntityData<>(23 + shift, EntityDataTypes.INT, 10000));
+        data.add(new EntityData<>(26 + shift, EntityDataTypes.BYTE, (byte) (PredictHologram.isSeeThroughWalls() ? 0x02 : 0x00)));
 
         return new WrapperPlayServerEntityMetadata(entityId, data);
     }

@@ -24,12 +24,22 @@ public class PredictHologram {
     private static final double[] baseYOffsets = {2.75, 2.5};
 
     private static volatile Double heightOffset;
+    private static volatile Boolean seeThroughWalls;
 
     public static double getHeightOffset() {
         Double value = heightOffset;
         if (value == null) {
             value = BloodAC.getInstance().configManager.getDouble("Hologram.heightOffset");
             heightOffset = value;
+        }
+        return value;
+    }
+
+    public static boolean isSeeThroughWalls() {
+        Boolean value = seeThroughWalls;
+        if (value == null) {
+            value = BloodAC.getInstance().configManager.getBoolean("Hologram.seeThroughWalls");
+            seeThroughWalls = value;
         }
         return value;
     }
@@ -77,6 +87,7 @@ public class PredictHologram {
         Double oldHeight = heightOffset;
         double nowHeight = BloodAC.getInstance().configManager.getDouble("Hologram.heightOffset");
         heightOffset = nowHeight;
+        seeThroughWalls = BloodAC.getInstance().configManager.getBoolean("Hologram.seeThroughWalls");
         boolean modeChanged = old != null && old != now;
         boolean heightChanged = oldHeight != null && oldHeight != nowHeight;
         if (modeChanged || heightChanged) {
@@ -457,14 +468,17 @@ public class PredictHologram {
         return new Location[]{base.clone().add(0, getYOffset(PREDICTIONS), 0), base.clone().add(0, getYOffset(PING), 0)};
     }
 
+    public static boolean hasPermission(org.bukkit.command.CommandSender sender) {
+        return sender.hasPermission("BloodAC.hologram");
+    }
+
     private static boolean canSee(Player viewer, Player target) {
         if (viewer.equals(target)) return false;
         if (target.getGameMode() == org.bukkit.GameMode.SPECTATOR) return false;
         if (target.isDead()) return false;
         if (!viewer.canSee(target)) return false;
         if (!BloodAC.getInstance().configManager.getBoolean("Hologram.alwaysShow") && !SuspectRules.isSuspect(target.getUniqueId())) return false;
-        boolean hasPerm = viewer.hasPermission("BloodAC.predictHologram") || viewer.hasPermission("BloodAC.viewHolograms");
-        return hasPerm && BloodACCommand.hologramViewers.contains(viewer.getUniqueId());
+        return hasPermission(viewer) && BloodACCommand.hologramViewers.contains(viewer.getUniqueId());
     }
 
     private static boolean isInRange(Player viewer, Location targetLoc) {

@@ -27,16 +27,20 @@ permissions:
     description: "Access to the /bloodac monitor command"
     default: op
 
-  BloodAC.acPunish:
-    description: "Access to the /bloodac acPunish command"
+  BloodAC.punish:
+    description: "Access to the /bloodac punish command"
+    default: op
+
+  BloodAC.config:
+    description: "Access to the /bloodac config command"
     default: op
 
   BloodAC.suspectsMenu:
     description: "Access to the /bloodac suspectsMenu command"
     default: op
 
-  BloodAC.predictHologram:
-    description: "Access to the /bloodac predictHologram command"
+  BloodAC.hologram:
+    description: "Access to the /bloodac hologram command"
     default: op
 
 depend: [packetevents]

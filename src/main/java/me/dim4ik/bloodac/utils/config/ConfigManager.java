@@ -169,6 +169,36 @@ public class ConfigManager {
         return cache.get(path);
     }
 
+    public boolean isProtectedKey(String path) {
+        return path != null && path.equalsIgnoreCase("Key");
+    }
+
+    public Set<String> getEditableKeys() {
+        Set<String> result = new TreeSet<>(String.CASE_INSENSITIVE_ORDER);
+        for (String key : cache.keySet()) {
+            if (!isProtectedKey(key)) result.add(key);
+        }
+        return result;
+    }
+
+    public String resolveKey(String path) {
+        if (path == null) return null;
+        if (cache.containsKey(path)) return path;
+        for (String key : cache.keySet()) {
+            if (key.equalsIgnoreCase(path)) return key;
+        }
+        return null;
+    }
+
+    public void applySideEffects(String path) {
+        if (path == null) return;
+        if (path.equalsIgnoreCase("language")) {
+            Lang.load(getString("language"));
+        } else if (path.startsWith("Hologram.") || path.startsWith("Suspects.")) {
+            PredictHologram.reloadMode();
+        }
+    }
+
     public boolean getBoolean(String path) {
         String val = cache.get(path);
         return val != null && val.trim().equalsIgnoreCase("true");

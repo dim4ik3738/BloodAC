@@ -55,12 +55,7 @@ public class AttackListener extends PacketListenerAbstract {
             HealthListener.onAttack(player);
             HitMissTracker.onAttack(player);
 
-            if (target == null) {
-                lastAttackTime.remove(uuid);
-                lastAttackTick.remove(uuid);
-                lastVictim.remove(uuid);
-                return;
-            }
+            if (target == null) return;
 
             BloodAC.getInstance().dataPredictor.onAttack(player);
 

@@ -41,7 +41,6 @@ public class DataPredictor {
     private static final int PREDICT_STEP = 10;
     private static final int INPUT_SIZE = 50;
     private static final float LEGIT_PREDICTION_THRESHOLD = 25f;
-    private static final int DEFAULT_LEGIT_STREAK = 10;
 
     private final Map<UUID, ArrayDeque<float[]>> history = new ConcurrentHashMap<>();
     private final Map<UUID, Integer> tickCounter = new ConcurrentHashMap<>();
@@ -237,17 +236,10 @@ public class DataPredictor {
 
     private boolean shouldSkipRequest(UUID uuid) {
         var config = BloodAC.getInstance().configManager;
-        String enabled = config.getString("reduceServerRequests");
-        if (enabled != null && !enabled.trim().equalsIgnoreCase("true")) return false;
+        if (!config.getBoolean("reduceServerRequests")) return false;
         if (Buffer.get(uuid) > 0f) return false;
-        return legitStreak.getOrDefault(uuid, 0) >= getRequiredLegitStreak();
-    }
-
-    private int getRequiredLegitStreak() {
-        var config = BloodAC.getInstance().configManager;
-        if (config.getString("reduceServerRequestsStreak") == null) return DEFAULT_LEGIT_STREAK;
-        int value = config.getInt("reduceServerRequestsStreak");
-        return value > 0 ? value : DEFAULT_LEGIT_STREAK;
+        int required = config.getInt("reduceServerRequestsStreak");
+        return required > 0 && legitStreak.getOrDefault(uuid, 0) >= required;
     }
 
     public void clear(Player player) {

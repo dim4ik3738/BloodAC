@@ -53,13 +53,13 @@ public final class BloodAC extends JavaPlugin implements Listener {
         }
 
         String currentVersion = getDescription().getVersion();
-        String latestVersion = PredictClient.getLatestVersion();
-
-        if (latestVersion.isEmpty()) {
-            getLogger().warning(Lang.get("log.version_check_failed"));
-        } else if (!latestVersion.equals(currentVersion)) {
-            getLogger().warning(Lang.get("log.outdated", "current", currentVersion, "latest", latestVersion));
-        }
+        PredictClient.checkApiStatusAsync().thenAccept(status -> {
+            if (!status.online || status.latestVersion.isEmpty()) {
+                getLogger().warning(Lang.get("log.version_check_failed"));
+            } else if (PredictClient.isNewerVersion(status.latestVersion, currentVersion)) {
+                getLogger().warning(Lang.get("log.outdated", "current", currentVersion, "latest", status.latestVersion));
+            }
+        });
 
         fastPing = new FastPing();
         dataPredictor = new DataPredictor();
@@ -96,6 +96,7 @@ public final class BloodAC extends JavaPlugin implements Listener {
     @Override
     public void onDisable() {
         if (dataPredictor != null) dataPredictor.stop();
+        if (fastPing != null) fastPing.stop();
         PredictHologram.removeAll();
         PacketListener.unregisterAll();
     }
